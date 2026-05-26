@@ -35,6 +35,8 @@ Do not store secrets, private keys, tokens, passwords, full credentials, private
 - `KNOWLEDGE.md`: curated knowledge base for this OpenCode agent config.
 - `agents/orchestrator.md`: primary agent routing and coordination logic.
 - `agents/project-researcher.md`: knowledge base research and curation agent.
+- `agents/undo-agent.md`: reverses completed agent work via session-log.md and git revert.
+- `session-log.md`: append-only log of completed agent work; one entry per task with git hash and undo command.
 
 ## Commands
 
@@ -48,6 +50,9 @@ Do not store secrets, private keys, tokens, passwords, full credentials, private
 - Keep documentation Markdown files outside `opencode/agents/` unless they define agents, because OpenCode treats every Markdown file in that directory as an agent.
 - Keep task tracking project-local for the repository being changed to avoid mixing unrelated project history into this global agent config.
 - Use `KNOWLEDGE.md` for durable curated knowledge and `CONTEXT.md` for short task handoffs.
+- `project-researcher` has two edit paths: `"KNOWLEDGE.md"` (repo-root path, used when working on any target project) and `"opencode/KNOWLEDGE.md"` (relative path used when the target is this dotfiles repo). Both are intentional to cover both contexts.
+- `undo-agent` writes only to `session-log.md` (to mark entries as undone) and runs only `git revert` or `git checkout -- <file>`. It never runs destructive git commands. Orchestrator must confirm with the user before invoking undo for multi-file changes.
+- `session-log.md` is project-local (created in the repo being changed). The copy at `opencode/session-log.md` is the template. Manual sync must include it alongside `CONTEXT.md`, `TASKS.md`, and `KNOWLEDGE.md`.
 
 ## Completed Work
 

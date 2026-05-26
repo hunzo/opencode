@@ -12,7 +12,6 @@ permission:
     "ls*": allow
     "find *": allow
     "rg *": allow
-    "sed *": allow
     "cat *": allow
     "git status*": allow
     "git diff*": allow

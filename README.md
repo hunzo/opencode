@@ -44,8 +44,9 @@ For implementation work, the senior-dev plan is an execution plan, not the final
 - `CONTEXT.md` — JSON handoff schema. Minimal envelope by default; full envelope for multi-phase work.
 - `TASKS.md` — project-local task tracker template for multi-phase implementation work.
 - `KNOWLEDGE.md` — durable project knowledge curated by `project-researcher`.
+- `session-log.md` — append-only log of completed agent work with git hashes for undo.
 
-For each repository being changed, use a project-local `TASKS.md` to track multi-phase work, and a `KNOWLEDGE.md` when durable architecture/decision context is useful. The copies in this directory are the templates/references for OpenCode agent maintenance — do not move them into `opencode/agents/`.
+For each repository being changed, use a project-local `TASKS.md` to track multi-phase work, a `KNOWLEDGE.md` when durable architecture/decision context is useful, and a `session-log.md` to record completed agent work for audit and undo. The copies in this directory are the templates/references for OpenCode agent maintenance — do not move them into `opencode/agents/`.
 
 `KNOWLEDGE.md` is for curated facts, architecture, decisions, risks, and open questions. Do not store secrets, tokens, passwords, private keys, full credentials, private URLs, or sensitive logs.
 
@@ -60,6 +61,7 @@ The full specialist directory, mandatory delegation triggers, and routing playbo
 | `context-manager` | subagent | `agents/context-manager.md` |
 | `project-researcher` | subagent | `agents/project-researcher.md` |
 | `code-reviewer` | subagent | `agents/code-reviewer.md` |
+| `undo-agent` | subagent | `agents/undo-agent.md` |
 | `architecture-reviewer` | subagent | `agents/architecture-reviewer.md` |
 | `microservices-architecture` | subagent | `agents/microservices-architecture.md` |
 | `frontend-developer` | subagent | `agents/frontend-developer.md` |
@@ -81,7 +83,7 @@ The full specialist directory, mandatory delegation triggers, and routing playbo
 | `devops-pro` | subagent | `agents/devops-pro.md` |
 | `docker-expert` | subagent | `agents/docker-expert.md` |
 
-Subagents have `permission.task: { "*": deny }` so only `orchestrator` and `senior-dev` can delegate further. Review-only agents (`code-reviewer`, `architecture-reviewer`, `microservices-architecture`, `security-engineer`, `ui-design`, `product-manager`) also have `edit: deny`.
+Subagents have `permission.task: { "*": deny }` so only `orchestrator` and `senior-dev` can delegate further. `orchestrator` has `edit: deny` for all project source files — it may only write to `TASKS.md`, `session-log.md`, and `KNOWLEDGE.md` directly; all other file changes must go through a specialist. Review-only agents (`code-reviewer`, `architecture-reviewer`, `microservices-architecture`, `security-engineer`, `ui-design`, `product-manager`) also have `edit: deny`. `undo-agent` can only write to `session-log.md` and run safe git commands (`git revert`, `git checkout -- <file>`).
 
 ## Usage
 
@@ -156,7 +158,7 @@ For immediate manual sync:
 ```bash
 mkdir -p ~/.config/opencode/agents
 cp opencode/agents/*.md ~/.config/opencode/agents/
-cp opencode/CONTEXT.md opencode/TASKS.md opencode/KNOWLEDGE.md ~/.config/opencode/
+cp opencode/CONTEXT.md opencode/TASKS.md opencode/KNOWLEDGE.md opencode/session-log.md ~/.config/opencode/
 ```
 
 Check what OpenCode currently loads:
